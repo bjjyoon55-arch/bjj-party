@@ -159,14 +159,50 @@ img{max-width:100%}
 .cdesc{color:var(--gi-dim);font-size:.9rem;line-height:1.65;margin:0;text-align:center}
 
 /* ---------- 게임 3: 관장님과 한 판 ---------- */
-.hprow{display:flex;justify-content:space-between;align-items:baseline;font-size:.78rem;
-  color:var(--gi-dim);margin:0 0 5px}
+.vsbar{display:grid;grid-template-columns:1fr auto 1fr;gap:9px;align-items:end;margin:2px 0 10px}
+.vname{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  font-size:.76rem;color:var(--gi-dim);margin-bottom:5px}
+.vside.r .vname{flex-direction:row-reverse}
+.vname em{font-style:normal;font-size:.68rem;color:var(--belt-2)}
+.vmid{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-size:.85rem;
+  color:var(--gi-dim);padding-bottom:1px}
 .hpnum{font-variant-numeric:tabular-nums;color:var(--gi);font-weight:700;font-size:.86rem}
 .hpbar{height:12px;border-radius:7px;background:#11161b;border:1px solid var(--line);
-  overflow:hidden;margin-bottom:14px}
-.hpbar i{display:block;height:100%;width:100%;border-radius:6px;transition:width .45s ease}
-.hpbar.foe i{background:linear-gradient(90deg,var(--belt),#ef6a53)}
+  overflow:hidden;display:flex}
+.hpbar.foe{justify-content:flex-end}
+.hpbar i{display:block;height:100%;width:100%;border-radius:6px;transition:width .4s ease}
+.hpbar.foe i{background:linear-gradient(90deg,#ef6a53,var(--belt))}
 .hpbar.me i{background:linear-gradient(90deg,var(--ok),#63c48c)}
+
+/* 매트 위 픽셀 캐릭터 */
+.stage{position:relative;display:flex;align-items:flex-end;justify-content:space-around;
+  height:196px;padding:10px 2px 14px;border-radius:14px;overflow:hidden;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,#232b35 0%,#1a212a 60%,#141922 100%)}
+.stage::before{content:"";position:absolute;left:0;right:0;bottom:40px;height:1px;
+  background:rgba(255,255,255,.07)}
+.fighter{position:relative;width:138px;display:flex;justify-content:center}
+.fighter::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:56px;height:9px;border-radius:50%;background:rgba(0,0,0,.5)}
+.body{position:relative;z-index:1;image-rendering:pixelated;
+  animation:bob 1.7s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.body.atkR{animation:atkR .45s ease}
+.body.atkL{animation:atkL .45s ease}
+@keyframes atkR{0%{transform:translateX(0)}35%{transform:translateX(24px) rotate(4deg)}100%{transform:translateX(0)}}
+@keyframes atkL{0%{transform:translateX(0)}35%{transform:translateX(-24px) rotate(-4deg)}100%{transform:translateX(0)}}
+.body.hurt{animation:hurt .45s ease}
+@keyframes hurt{0%,100%{transform:translateX(0)}15%{transform:translateX(7px)}
+  35%{transform:translateX(-6px)}55%{transform:translateX(4px)}75%{transform:translateX(-3px)}}
+.body.lit{filter:brightness(2.3) saturate(.15)}
+.body.ko{animation:ko .8s cubic-bezier(.3,.8,.4,1) forwards;transform-origin:50% 100%}
+@keyframes ko{to{transform:rotate(-74deg) translateX(-12px);opacity:.8}}
+.dmg{position:absolute;top:0;left:50%;z-index:2;opacity:0;pointer-events:none;
+  font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-size:1.3rem;
+  transform:translateX(-50%);text-shadow:0 3px 10px rgba(0,0,0,.6)}
+.dmg.show{animation:dmgup .9s ease-out}
+@keyframes dmgup{0%{opacity:0;transform:translate(-50%,8px)}20%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-28px)}}
 .vsline{font-size:.95rem;line-height:1.6;margin:14px 0 4px;text-align:center;min-height:1.6em}
 .vsres{font-size:.85rem;line-height:1.6;color:var(--gi-dim);margin:0 0 14px;text-align:center;min-height:3.2em}
 .vsres.ok{color:var(--belt-2)}
@@ -345,22 +381,42 @@ img{max-width:100%}
         <div id="battleBox">
           <p class="clabel">관장님과 한 판</p>
 
-          <div class="hprow"><span>관장님</span><span class="hpnum" id="hpFoeN">100</span></div>
-          <div class="hpbar foe"><i id="hpFoe"></i></div>
-          <div class="hprow"><span>나</span><span class="hpnum" id="hpMeN">100</span></div>
-          <div class="hpbar me"><i id="hpMe"></i></div>
+          <div class="vsbar">
+            <div class="vside">
+              <div class="vname"><span>나 <em>화이트벨트</em></span><b class="hpnum" id="hpMeN">100</b></div>
+              <div class="hpbar me"><i id="hpMe"></i></div>
+            </div>
+            <div class="vmid">VS</div>
+            <div class="vside r">
+              <div class="vname"><span>관장님 <em>블랙벨트</em></span><b class="hpnum" id="hpFoeN">100</b></div>
+              <div class="hpbar foe"><i id="hpFoe"></i></div>
+            </div>
+          </div>
 
-          <p class="vsline" id="vsline">기술 하나를 고르세요.</p>
-          <p class="vsres" id="vsres">패스는 스윕을, 스윕은 서브미션을, 서브미션은 패스를 잡습니다.<br>같은 걸 반복하면 관장님이 바로 읽습니다.</p>
+          <div class="stage">
+            <div class="fighter">
+              <span class="dmg" id="dmgMe"></span>
+              <canvas class="body" id="cvMe" width="132" height="156" aria-label="내 캐릭터"></canvas>
+            </div>
+            <div class="fighter">
+              <span class="dmg" id="dmgFoe"></span>
+              <canvas class="body" id="cvFoe" width="132" height="156" aria-label="관장님 캐릭터"></canvas>
+            </div>
+          </div>
 
-          <div class="opts" id="bopts"></div>
-          <p class="rule">1 · 2 · 3 키로도 고를 수 있습니다.</p>
+          <div id="bctrl">
+            <p class="vsline" id="vsline">기술 하나를 고르세요.</p>
+            <p class="vsres" id="vsres">패스는 스윕을, 스윕은 서브미션을, 서브미션은 패스를 잡습니다.<br>같은 걸 반복하면 관장님이 바로 읽습니다.</p>
+
+            <div class="opts" id="bopts"></div>
+            <p class="rule">1 · 2 · 3 키로도 고를 수 있습니다.</p>
+          </div>
           <ul class="log" id="blog"></ul>
         </div>
 
         <div id="bend" hidden>
           <div class="bend">
-            <h2 id="bendTitle">관장님한테 한 판 땄다</h2>
+            <h2 id="bendTitle">관장님께 한 수 배웠다</h2>
             <p id="bendSay"></p>
           </div>
         </div>
@@ -689,20 +745,103 @@ var BEATS = {pass:"sweep", sweep:"sub", sub:"pass"};   /* 패스>스윕>서브�
 var TECH = {
   pass: [["니 슬라이스",18],["토레안도",16],["레그 드래그",17],["스택 패스",20],["오버 언더",19]],
   sweep:[["시저 스윕",17],["플라워 스윕",19],["버터플라이 스윕",18],["힙 범프 스윕",16],["트라이포드 스윕",17]],
-  sub:  [["암바",20],["트라이앵글",19],["기요틴",18],["리어 네이키드 초크",22],["키무라",17]]
+  sub:  [["암바",20],["트라이앵글",19],["길로틴",18],["리어 네이키드 초크",22],["키무라",17]]
 };
 var FOE_SAY = ["힘 빼고 하세요.","그거 어제 유튜브에서 봤죠?","자세가 높습니다.","아직 멀었어요.","그립부터 잡으셔야죠.","숨 쉬면서 하세요."];
 var ME_SAY  = ["관장님이 자세를 고쳐 잡는다.","어? 들어갔다.","관장님 눈빛이 바뀐다.","관장님이 띠를 다시 묶는다.","하나 먹었다."];
 
 var bMe = 100, bFoe = 100, bOver = false, bHist = [], bResult = null, offer = [];
 
+/* ----- 픽셀 캐릭터 (한 칸 = 5px, 18 x 25칸) -----
+   O 외곽선 / K 머리카락·수염 / S 피부 / G 도복 / D 도복 그림자
+   E 눈 / B 띠 / L 띠 어두운 부분                                   */
+/* 오른쪽을 보고 선 자세. 관장님은 좌우를 뒤집어 그려서 서로 마주 본다. */
+var SP = [
+  "........OOOOOO........",
+  ".......OKKKKKKO.......",
+  "......OKKKKKKKKO......",
+  "......OKKSSSSSSO......",
+  "......OKKSSSSESO......",
+  "......OKKSSSSSSO......",
+  "......OKKSSSSSSO......",
+  ".......OKSSSSSO.......",
+  "........OSSSO.........",
+  ".....OGGGGGGGGGGO.....",
+  ".....OGGGGGGGGGGGGSSO.",
+  ".....OGGDGGGGGGGSSO...",
+  ".....OGGDDGGGGGO......",
+  ".....OGGGDDGGGGO......",
+  ".....OGGGGDDGGGO......",
+  ".....OBBBBBBBBBO......",
+  ".....OBBBBBBBBBO......",
+  ".....OGGGGGGBBGO......",
+  ".....OGGGGGGBBGO......",
+  ".....OGGGO.OGGGO......",
+  "....OGGGO...OGGGO.....",
+  "....OGGGO...OGGGO.....",
+  "....OGGGO...OGGGO.....",
+  "....OGGGO...OGGGO.....",
+  "....OSSSO...OSSSO.....",
+  "...OSSSSO..OSSSSO....."
+];
+/* 관장님(남) — 짧은 머리, 하얀 도복, 블랙벨트. 기본 몸체 그대로 */
+/* 나(여) — 뒤로 넘어간 긴 머리 */
+function mySprite(){
+  var r = SP.slice();
+  r[9]  = ".....OKKGGGGGGGGO.....";
+  r[10] = ".....OKKGGGGGGGGGGSSO.";
+  r[11] = ".....OKKGGGGGGGGSSO...";
+  r[12] = ".....OKGDDGGGGGO......";
+  return r;
+}
+function drawFighter(id, rows, pal, s, flip){
+  var cv = $(id), ctx = cv.getContext("2d"), w = rows[0].length;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  for (var y=0; y<rows.length; y++){
+    for (var x=0; x<rows[y].length; x++){
+      var c = pal[rows[y].charAt(x)];
+      if (!c) continue;
+      ctx.fillStyle = c;
+      ctx.fillRect((flip ? (w-1-x) : x) * s, y*s, s, s);
+    }
+  }
+}
+function paintFighters(){
+  /* 나 — 여자, 파란 도복, 화이트벨트. 오른쪽(관장님)을 본다 */
+  drawFighter("cvMe", mySprite(), {
+    O:"#101822", K:"#4a3326", S:"#f0bf96", G:"#3a6ea5", D:"#2b5480",
+    E:"#141a22", B:"#f2efe8", L:"#c4bdad"
+  }, 6, false);
+  /* 관장님 — 남자, 하얀 도복, 블랙벨트. 좌우 뒤집어 왼쪽(나)을 본다 */
+  drawFighter("cvFoe", SP, {
+    O:"#0e1116", K:"#3b414a", S:"#e0a87f", G:"#ebe8dd", D:"#c6c0b1",
+    E:"#1b1f25", B:"#15181c", L:"#c0392b"
+  }, 6, true);
+}
+function anim(el, cls, ms){
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(function(){ el.classList.remove(cls); }, ms);
+}
+function popDmg(id, n, color){
+  var e = $(id);
+  e.textContent = "−" + n;
+  e.style.color = color;
+  anim(e, "show", 900);
+}
+
 function startBattle(){
   bMe = 100; bFoe = 100; bOver = false; bHist = []; bResult = null;
   $("blog").textContent = "";
   $("battleBox").hidden = false;
+  $("bctrl").hidden = false;
   $("bend").hidden = true;
   $("battleRow").hidden = true;
   $("battleBack").hidden = false;
+  $("cvMe").classList.remove("ko");
+  $("cvFoe").classList.remove("ko");
+  paintFighters();
   $("vsline").textContent = "기술 하나를 고르세요.";
   var r = $("vsres");
   r.className = "vsres";
@@ -713,6 +852,7 @@ function startBattle(){
   paintHP();
   deal();
   go("battle");
+  flash("FIGHT!", true);
 }
 function paintHP(){
   var me = Math.max(0, bMe), foe = Math.max(0, bFoe);
@@ -780,10 +920,37 @@ function playRound(i){
   r.className = "vsres " + (res === "승" ? "ok" : (res === "패" ? "no" : ""));
   r.textContent = say + (res === "무" ? "" : "  (−" + dmg + ")");
   logRow($("blog"), me.name + " vs " + foe.name, res, res === "승", "−" + dmg);
-  paintHP();
+  playFx(res, dmg);
+  setTimeout(paintHP, 190);
 
-  if (bMe <= 0 || bFoe <= 0) endBattle();
-  else deal();
+  if (bMe <= 0 || bFoe <= 0){
+    bOver = true;
+    $("bopts").textContent = "";
+    setTimeout(endBattle, 520);
+  } else deal();
+}
+/* 달려들기 · 맞고 흔들리기 · 데미지 숫자 */
+function playFx(res, dmg){
+  var cMe = $("cvMe"), cFoe = $("cvFoe");
+  if (res === "승"){
+    anim(cMe, "atkR", 450);
+    setTimeout(function(){
+      anim(cFoe, "hurt", 450); anim(cFoe, "lit", 150);
+      popDmg("dmgFoe", dmg, "#f0b429");
+    }, 170);
+  } else if (res === "패"){
+    anim(cFoe, "atkL", 450);
+    setTimeout(function(){
+      anim(cMe, "hurt", 450); anim(cMe, "lit", 150);
+      popDmg("dmgMe", dmg, "#ef6a53");
+    }, 170);
+  } else {
+    anim(cMe, "atkR", 450); anim(cFoe, "atkL", 450);
+    setTimeout(function(){
+      popDmg("dmgMe", 3, "#9aa4b0");
+      popDmg("dmgFoe", 3, "#9aa4b0");
+    }, 170);
+  }
 }
 function endBattle(){
   bOver = true;
@@ -793,7 +960,7 @@ function endBattle(){
   else bResult = "패";
 
   if (bResult === "승"){
-    $("bendTitle").textContent = "관장님한테 한 판 땄다";
+    $("bendTitle").textContent = "관장님께 한 수 배웠다";
     $("bendSay").textContent = "관장님과 진짜 스파링 한번 해보는 건 어때요?";
   } else if (bResult === "패"){
     $("bendTitle").textContent = "역시 관장님";
@@ -802,13 +969,20 @@ function endBattle(){
     $("bendTitle").textContent = "둘 다 뻗었다";
     $("bendSay").textContent = "5분 내내 스크램블만 했습니다. 다음 라운드에 다시 붙으시죠.";
   }
-  $("battleBox").hidden = true;
-  $("bend").hidden = false;
-  $("battleRow").hidden = false;
-  $("battleBack").hidden = true;
+  $("bctrl").hidden = true;
+  if (bResult === "승") $("cvFoe").classList.add("ko");
+  else if (bResult === "패") $("cvMe").classList.add("ko");
+  else { $("cvMe").classList.add("ko"); $("cvFoe").classList.add("ko"); }
+  flash(bResult === "승" ? "K.O.!" : (bResult === "패" ? "탭" : "둘 다 뻗음"), bResult === "승");
+
+  setTimeout(function(){
+    $("bend").hidden = false;
+    $("battleRow").hidden = false;
+    $("battleBack").hidden = true;
+  }, 650);
+
   doneBattle = "관장님전 " + bResult;
   paintHome();
-  window.scrollTo(0,0);
 }
 
 /* ===================== 초대장 ===================== */
