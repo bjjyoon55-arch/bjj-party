@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14181d">
+<title>KOREA BJJ 연말파티 초대장</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* 레이아웃: 매트 위 한 화면. 타이밍 게임 → 등급 → 초대장이 차례로 열림. */
+:root{
+  --mat:#14181d;          /* 매트 바닥 */
+  --mat-2:#1d232b;        /* 올라온 면 */
+  --line:#2c343e;         /* 테두리 */
+  --gi:#f2efe8;           /* 도복 흰색 */
+  --gi-dim:#9aa4b0;       /* 보조 텍스트 */
+  --belt:#d6442f;         /* 벨트 빨강 */
+  --belt-2:#f0b429;       /* 띠 끝 금색 */
+  --ok:#3f9f6a;
+  color-scheme:dark;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;background:var(--mat);color:var(--gi);
+  font-family:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+  background-image:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 2px,transparent 2px 7px),
+    radial-gradient(120% 80% at 50% 0%,#1b222a 0%,var(--mat) 62%);
+}
+img{max-width:100%}
+[hidden]{display:none!important}
+.wrap{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px;
+}
+.panel{width:100%;max-width:440px}
+.eyebrow{
+  font-size:.72rem;letter-spacing:.2em;color:var(--gi-dim);
+  display:flex;align-items:center;gap:10px;justify-content:center;margin:0 0 22px;
+}
+.eyebrow::before,.eyebrow::after{content:"";height:1px;flex:1;background:var(--line)}
+.display{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;text-wrap:balance}
+.btn{background:#11161b;border:1px solid var(--line);color:var(--gi);border-radius:10px;
+  padding:11px 15px;font:inherit;font-size:.85rem;font-weight:500;cursor:pointer}
+.btn:hover{border-color:var(--gi-dim)}
+.btn:focus-visible{outline:2px solid var(--belt-2);outline-offset:2px}
+.btn.wide{width:100%}
+.btn.mt{margin-top:11px}
+
+/* ---------- 게임 ---------- */
+#game{text-align:center}
+.round{font-size:.78rem;color:var(--belt-2);letter-spacing:.14em;font-weight:700;margin:0}
+.move{font-size:clamp(2rem,10vw,2.9rem);line-height:1.1;margin:.3rem 0 .5rem}
+.move-line{color:var(--gi-dim);font-size:.93rem;line-height:1.6;min-height:3em;margin:0 auto;max-width:21em}
+
+.track{
+  position:relative;height:62px;margin:24px 0 6px;border-radius:12px;
+  background:#11161b;border:1px solid var(--line);overflow:hidden;
+}
+.zone{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);
+  background:rgba(63,159,106,.16);border-left:1px solid rgba(63,159,106,.5);
+  border-right:1px solid rgba(63,159,106,.5)}
+.core{position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-50%);
+  background:rgba(240,180,41,.55)}
+.marker{position:absolute;top:6px;bottom:6px;width:4px;margin-left:-2px;border-radius:2px;
+  background:var(--gi);box-shadow:0 0 14px rgba(242,239,232,.6)}
+.marker.locked{background:var(--belt-2);box-shadow:0 0 18px rgba(240,180,41,.8)}
+.track-note{display:flex;justify-content:space-between;font-size:.72rem;color:var(--gi-dim);
+  letter-spacing:.04em;margin-bottom:22px}
+
+.lock{
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  display:block;width:100%;padding:20px 16px;border-radius:14px;cursor:pointer;
+  border:2px solid var(--line);background:radial-gradient(circle at 50% 30%,#29323c 0%,#1a2027 75%);
+  color:var(--gi);font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-size:1.6rem;
+  box-shadow:0 14px 34px rgba(0,0,0,.4);
+}
+.lock:active{transform:scale(.985)}
+.lock:focus-visible{outline:3px solid var(--belt-2);outline-offset:4px}
+.lock:disabled{opacity:.55;cursor:default}
+.hint{margin:16px 0 0;font-size:.8rem;color:var(--gi-dim)}
+.skip{margin-top:10px;background:none;border:0;color:var(--gi-dim);font:inherit;font-size:.8rem;
+  text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:6px}
+.skip:hover{color:var(--gi)}
+
+.log{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:7px}
+.log li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;
+  font-size:.84rem;background:var(--mat-2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;text-align:left}
+.log .res{font-weight:700;font-size:.8rem}
+.log .res.ok{color:var(--ok)}
+.log .res.no{color:var(--belt)}
+.log .pct{color:var(--gi-dim);font-variant-numeric:tabular-nums;font-size:.8rem}
+
+.flash{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
+.flash b{font-family:"Black Han Sans",sans-serif;font-size:clamp(2.1rem,11vw,3.3rem);
+  text-align:center;padding:0 16px;text-shadow:0 6px 30px rgba(0,0,0,.7);animation:pop .75s ease-out forwards}
+.flash b.ok{color:var(--belt-2)}
+.flash b.no{color:var(--belt)}
+@keyframes pop{0%{opacity:0;transform:scale(.8)}18%{opacity:1;transform:scale(1.04)}
+  70%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+
+/* ---------- 결과 ---------- */
+#result{display:none}
+#result.show{display:block;animation:rise .55s cubic-bezier(.2,.7,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.grade{background:var(--mat-2);border:1px solid var(--line);border-radius:18px;padding:26px 20px;text-align:center}
+.beltbar{height:26px;border-radius:5px;margin:0 auto 16px;max-width:260px;position:relative;
+  border:1px solid rgba(0,0,0,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.beltbar::after{content:"";position:absolute;top:0;bottom:0;right:16px;width:30px;
+  background:#1a1a1a;border-left:1px solid rgba(0,0,0,.5);border-right:1px solid rgba(0,0,0,.5)}
+.beltbar i{position:absolute;top:4px;bottom:4px;right:22px;width:5px;background:var(--gi);border-radius:1px}
+.grade h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(2rem,9vw,2.6rem);margin:0 0 6px}
+.grade .say{color:var(--gi-dim);font-size:.92rem;line-height:1.65;margin:0}
+.scores{display:flex;justify-content:center;gap:22px;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.scores div{font-size:.78rem;color:var(--gi-dim)}
+.scores b{display:block;font-size:1.3rem;color:var(--gi);font-variant-numeric:tabular-nums;margin-bottom:2px}
+.again{margin-top:14px}
+
+/* ---------- 보너스: 캐릭터 뽑기 ---------- */
+.bonus{margin-top:16px;background:var(--mat-2);border:1px solid var(--line);border-radius:18px;padding:20px}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:.76rem;
+  color:var(--gi-dim);letter-spacing:.06em;margin-bottom:12px}
+.dots{display:flex;gap:5px}
+.dots i{display:block;width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--belt-2)}
+.qtext{font-size:1.02rem;font-weight:700;line-height:1.5;margin:0 0 14px}
+.opts{display:grid;gap:8px}
+.opts .btn{text-align:left;font-weight:400}
+.clabel{font-size:.72rem;letter-spacing:.16em;color:var(--gi-dim);margin:0 0 7px;text-align:center}
+.cname{font-size:clamp(1.6rem,7vw,2.1rem);margin:0 0 9px;text-align:center;color:var(--belt-2)}
+.cdesc{color:var(--gi-dim);font-size:.9rem;line-height:1.65;margin:0;text-align:center}
+
+/* ---------- 초대장 ---------- */
+.card{background:var(--mat-2);border:1px solid var(--line);border-radius:18px;padding:26px 20px;margin-top:16px;
+  position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:4px;
+  background:linear-gradient(90deg,var(--belt) 0 45%,var(--belt-2) 45% 60%,var(--belt) 60%)}
+.title{font-size:clamp(1.9rem,8vw,2.5rem);line-height:1.15;margin:.5rem 0 .25rem;text-align:center}
+.sub{color:var(--gi-dim);font-size:.9rem;margin:0;text-align:center;line-height:1.6}
+.rows{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;
+  overflow:hidden;margin:22px 0 0}
+.row{display:grid;grid-template-columns:58px 1fr;gap:12px;background:var(--mat-2);padding:13px 14px;align-items:baseline}
+.row dt{color:var(--gi-dim);font-size:.8rem;letter-spacing:.05em;margin:0}
+.row dd{margin:0;min-width:0;font-size:.98rem;font-weight:500;line-height:1.5}
+.row dd small{display:block;color:var(--gi-dim);font-weight:400;font-size:.82rem;margin-top:3px}
+.sec-label{font-size:.72rem;letter-spacing:.16em;color:var(--gi-dim);margin:26px 0 10px}
+.time{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.time li{display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:start;
+  border-left:2px solid var(--belt);padding:2px 0 2px 12px}
+.time li.mid{border-left-style:dashed;border-left-color:var(--line)}
+.time .t{font-size:.8rem;color:var(--belt-2);font-variant-numeric:tabular-nums;padding-top:2px}
+.time li.mid .t{color:var(--gi-dim)}
+.time .d{min-width:0}
+.time .d b{display:block;font-size:.98rem;font-weight:700}
+.time .d span{display:block;color:var(--gi-dim);font-size:.84rem;line-height:1.6;margin-top:3px}
+.fee{margin-top:26px;border:1px solid var(--line);border-radius:12px;padding:16px 15px}
+.fee-row{display:flex;justify-content:space-between;gap:12px;font-size:.95rem;padding:5px 0}
+.fee-row span:last-child{font-variant-numeric:tabular-nums;font-weight:700}
+.fee-note{color:var(--gi-dim);font-size:.82rem;line-height:1.6;margin:10px 0 0}
+.btnrow{display:flex;gap:9px;margin-top:12px}
+.btnrow .btn{flex:1 1 0;min-width:0;text-align:center}
+.close{margin-top:16px;background:var(--mat-2);border:1px solid var(--line);border-radius:18px;padding:22px 20px}
+.close h2{font-size:1.02rem;margin:0 0 6px;font-weight:700}
+.close p{margin:0 0 14px;font-size:.86rem;color:var(--gi-dim);line-height:1.65}
+.foot{text-align:center;color:var(--gi-dim);font-size:.76rem;margin:22px 0 4px;line-height:1.6}
+@media (max-width:360px){
+  .row{grid-template-columns:1fr}
+  .time li{grid-template-columns:1fr;gap:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  .flash b{animation-duration:.01ms}
+  #result.show{animation-duration:.01ms}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="panel">
+
+    <!-- ===== 게임 ===== -->
+    <section id="game">
+      <p class="eyebrow">KOREA BJJ 연말파티</p>
+      <p class="round" id="round">1 / 3 · 서브미션</p>
+      <h1 class="display move" id="moveName">암바</h1>
+      <p class="move-line" id="moveLine">팔을 뻗는 순간이 있다. 가운데에서 잠가야 들어간다.</p>
+
+      <div class="track" id="track">
+        <div class="zone" id="zone"></div>
+        <div class="core"></div>
+        <div class="marker" id="marker"></div>
+      </div>
+      <div class="track-note"><span>빠짐</span><span id="zoneLabel">성공 구간</span><span>빠짐</span></div>
+
+      <button class="lock" id="lock" type="button">잠근다!</button>
+      <p class="hint">바가 가운데 초록 구간에 왔을 때 누르세요. 스페이스바도 됩니다.</p>
+      <button class="skip" id="skip" type="button">건너뛰고 초대장 보기</button>
+
+      <ul class="log" id="log"></ul>
+    </section>
+
+    <!-- ===== 결과 + 초대장 ===== -->
+    <section id="result" aria-live="polite">
+      <div class="grade">
+        <div class="beltbar" id="beltbar"><i></i></div>
+        <h2 id="gradeName">퍼플벨트</h2>
+        <p class="say" id="gradeSay"></p>
+        <div class="scores">
+          <div><b id="sHit">0/3</b>성공</div>
+          <div><b id="sAcc">0%</b>평균 정확도</div>
+        </div>
+        <button class="btn wide again" id="again" type="button">다시 도전</button>
+      </div>
+
+      <div class="bonus">
+        <button class="btn wide" id="quizStart" type="button">다음 게임 · 내 주짓수 캐릭터 뽑기</button>
+
+        <div id="quiz" hidden>
+          <div class="qhead"><span id="qnum">1 / 5</span><span class="dots" id="dots"></span></div>
+          <p class="qtext" id="qtext"></p>
+          <div class="opts" id="opts"></div>
+        </div>
+
+        <div id="charCard" hidden>
+          <p class="clabel">내 주짓수 캐릭터</p>
+          <h3 class="cname display" id="cname"></h3>
+          <p class="cdesc" id="cdesc"></p>
+          <div class="btnrow">
+            <button class="btn" id="requiz" type="button">다시 뽑기</button>
+            <button class="btn" id="toTiming" type="button">타이밍 게임 하기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="eyebrow" style="margin-bottom:14px">이희성주짓수아카데미 부산</p>
+        <h1 class="display title">KOREA BJJ<br>연말파티</h1>
+        <p class="sub">2026년 한 해 같이 구른 관원들끼리<br>도복 벗고 한 번 모입니다.</p>
+
+        <dl class="rows">
+          <div class="row"><dt>일시</dt><dd>12월 24일 (목) 저녁 7시<small>1부 7시 시작</small></dd></div>
+          <div class="row"><dt>장소</dt><dd>이희성주짓수아카데미 부산</dd></div>
+        </dl>
+
+        <p class="sec-label">진행 일정</p>
+        <ul class="time">
+          <li>
+            <span class="t">7:00–8:00</span>
+            <span class="d"><b>1부 · 게임 &amp; 간식</b><span>다 같이 하는 게임 타임, 간식 먹으면서 친해지는 시간.</span></span>
+          </li>
+          <li class="mid">
+            <span class="t">8:00–8:30</span>
+            <span class="d"><b>아나바다 장터</b><span>안 입는 도복이나 운동용품 가져와서 서로 사고팔거나 나눕니다. 참여할 사람만 물건 챙겨오세요.</span></span>
+          </li>
+          <li>
+            <span class="t">8:30–</span>
+            <span class="d"><b>2부 · 치킨 파티</b><span>희망하는 사람끼리 치킨집으로 이동해서 식사. 자유 참여입니다.</span></span>
+          </li>
+        </ul>
+
+        <div class="fee">
+          <div class="fee-row"><span>성인</span><span>10,000원</span></div>
+          <div class="fee-row"><span>학생</span><span>5,000원</span></div>
+          <p class="fee-note">회비는 1부 간식과 게임 등 연말파티 진행 비용으로 씁니다. 입금 계좌는 도장 단톡방 공지를 봐주세요.</p>
+        </div>
+      </div>
+
+      <div class="close">
+        <h2>참석 여부는 단톡방에</h2>
+        <p>인원 맞춰야 해서, 도장 단톡방에 간다/못 간다만 남겨주세요. 2부 치킨은 당일에 정해도 됩니다.</p>
+        <button class="btn wide" id="shareBtn" type="button">내 등급 + 초대 문구 복사</button>
+      </div>
+
+      <p class="foot">이희성주짓수아카데미 부산 · 2026 연말파티</p>
+    </section>
+
+  </div>
+</div>
+
+<div class="flash" id="flash" hidden><b></b></div>
+
+<script>
+var MOVES = [
+  {name:"암바",      line:"팔을 뻗는 순간이 있다. 가운데에서 잠가야 들어간다.", zone:14, period:1500, ok:"들어갔다!", no:"팔을 빼냈다"},
+  {name:"트라이앵글", line:"목과 팔이 같이 들어왔다. 다리를 거는 타이밍은 한 번뿐.", zone:10, period:1150, ok:"걸렸다!",   no:"자세를 세웠다"},
+  {name:"백 초크",   line:"등을 잡았다. 턱 밑으로 손이 들어갈 틈을 노린다.",     zone:7,  period:850,  ok:"탭!",        no:"손을 막았다"}
+];
+var GRADES = [
+  {name:"블랙벨트", color:"#15181c", say:"힘쓰는 게 안 보이는데 어느새 잡혀 있습니다. 숨도 안 찼고요."},
+  {name:"브라운벨트", color:"#6b4226", say:"티 안 나게 다 잡아놓고 상대가 포기할 때까지 기다립니다."},
+  {name:"퍼플벨트", color:"#6b3fa0", say:"화이트벨트들이 슬슬 피하기 시작하는 구간입니다."},
+  {name:"블루벨트", color:"#2f6fd0", say:"뭔가 알 것 같은데 위 벨트한테는 하나도 안 통하는 시기."},
+  {name:"화이트벨트", color:"#e3dfd4", say:"아직 힘으로 합니다. 3분이면 기술보다 숨이 먼저 찹니다."}
+];
+
+var idx = 0, raf = null, start = 0, pos = 50, running = false, done = false;
+var results = [];
+function $(id){ return document.getElementById(id); }
+
+function setRound(){
+  var m = MOVES[idx];
+  $("round").textContent = (idx+1) + " / " + MOVES.length + " · 서브미션";
+  $("moveName").textContent = m.name;
+  $("moveLine").textContent = m.line;
+  $("zone").style.width = (m.zone*2) + "%";
+  $("zoneLabel").textContent = "성공 구간 " + (m.zone*2) + "%";
+  $("marker").classList.remove("locked");
+  $("lock").disabled = false;
+  $("lock").textContent = "잠근다!";
+  run();
+}
+function run(){
+  running = true;
+  start = performance.now();
+  var m = MOVES[idx];
+  function step(now){
+    if (!running) return;
+    var phase = ((now - start) % m.period) / m.period;
+    pos = phase < .5 ? phase*200 : (1 - (phase-.5)*2)*100;
+    $("marker").style.left = pos + "%";
+    raf = requestAnimationFrame(step);
+  }
+  raf = requestAnimationFrame(step);
+}
+function stop(){
+  running = false;
+  if (raf) cancelAnimationFrame(raf);
+}
+function lock(){
+  if (!running || done) return;
+  stop();
+  var m = MOVES[idx];
+  var dist = Math.abs(pos - 50);
+  var ok = dist <= m.zone;
+  var acc = Math.max(0, Math.round(100 - dist*2));
+  results.push({name:m.name, ok:ok, acc:acc});
+  $("marker").classList.add("locked");
+  $("lock").disabled = true;
+  flash(ok ? m.ok : m.no, ok);
+  addLog(m.name, ok, acc);
+  idx++;
+  setTimeout(function(){
+    if (idx >= MOVES.length) finish();
+    else setRound();
+  }, 950);
+}
+function addLog(name, ok, acc){
+  var li = document.createElement("li");
+  var a = document.createElement("span"); a.textContent = name;
+  var b = document.createElement("span"); b.className = "res " + (ok ? "ok" : "no");
+  b.textContent = ok ? "성공" : "실패";
+  var c = document.createElement("span"); c.className = "pct"; c.textContent = acc + "%";
+  li.appendChild(a); li.appendChild(b); li.appendChild(c);
+  $("log").appendChild(li);
+}
+function flash(text, ok){
+  var f = $("flash"), b = f.querySelector("b");
+  b.textContent = text;
+  b.className = ok ? "ok" : "no";
+  f.hidden = false;
+  setTimeout(function(){ f.hidden = true; }, 760);
+}
+
+var grade = null, avg = 0, hits = 0;
+function finish(){
+  done = true;
+  hits = 0; var sum = 0;
+  for (var i=0;i<results.length;i++){ if (results[i].ok) hits++; sum += results[i].acc; }
+  avg = Math.round(sum / results.length);
+  if (hits === 3 && avg >= 85) grade = GRADES[0];
+  else if (hits === 3 && avg >= 70) grade = GRADES[1];
+  else if (hits >= 2) grade = GRADES[2];
+  else if (hits >= 1) grade = GRADES[3];
+  else grade = GRADES[4];
+  $("beltbar").style.background = grade.color;
+  $("gradeName").textContent = grade.name;
+  $("gradeSay").textContent = grade.say;
+  $("sHit").textContent = hits + "/3";
+  $("sAcc").textContent = avg + "%";
+  show();
+}
+function show(){
+  $("game").style.display = "none";
+  $("result").classList.add("show");
+  window.scrollTo(0,0);
+}
+
+$("lock").addEventListener("click", lock);
+document.addEventListener("keydown", function(e){
+  if (e.key === " " && !done){ e.preventDefault(); lock(); }
+});
+$("skip").addEventListener("click", function(){
+  stop(); done = true; grade = null;
+  $("beltbar").style.background = "#e3dfd4";
+  $("gradeName").textContent = "초대장";
+  $("gradeSay").textContent = "게임은 건너뛰었습니다. 파티에서 만나요.";
+  $("sHit").textContent = "–"; $("sAcc").textContent = "–";
+  show();
+});
+function restartTiming(){
+  idx = 0; results = []; done = false; grade = null;
+  $("log").textContent = "";
+  $("result").classList.remove("show");
+  $("game").style.display = "";
+  window.scrollTo(0,0);
+  setRound();
+}
+$("again").addEventListener("click", restartTiming);
+
+/* ===== 보너스: 캐릭터 뽑기 ===== */
+var CHARS = {
+  pressure:["프레셔 머신","체중으로 눌러서 상대를 말리게 하는 사람."],
+  head:["헤드헌터","포지션이야 어떻든 목만 보입니다."],
+  lapel:["라펠 중독","일단 도복 자락부터 감고 시작합니다."],
+  scramble:["스크램블러","가만히 못 있고 계속 움직입니다."],
+  turtle:["터틀 요새","말려도 안 뚫립니다."],
+  leg:["레그락 꾼","상대를 보면 다리부터 봅니다."],
+  youtube:["유튜브 수집가","어제 본 기술을 오늘 바로 시험합니다."],
+  grip:["그립 파이터","5분 중 3분이 그립 싸움입니다."]
+};
+var QS = [
+  {q:"스파링 시작하면 보통", a:[
+    {t:"위에서 누른다",            s:{pressure:2, head:1}},
+    {t:"밑에서 가드부터",          s:{leg:2, lapel:1}},
+    {t:"그립부터 잡고 본다",       s:{grip:2, lapel:1}}
+  ]},
+  {q:"도장 오면 제일 먼저", a:[
+    {t:"몸 푼다",                  s:{pressure:1, turtle:1}},
+    {t:"수다부터 떤다",            s:{scramble:2, grip:1}},
+    {t:"조용히 매트 구석으로",     s:{turtle:2, youtube:1}}
+  ]},
+  {q:"스파링 상대를 고를 때", a:[
+    {t:"제일 센 사람한테 간다",    s:{head:2, scramble:1}},
+    {t:"비슷한 사람하고 한다",     s:{pressure:1, grip:1}},
+    {t:"눈 안 마주치고 피한다",    s:{turtle:2}},
+    {t:"그냥 걸리는 대로",         s:{youtube:1, scramble:1, leg:1}}
+  ]},
+  {q:"내 주특기는", a:[
+    {t:"초크",                     s:{head:3}},
+    {t:"패스",                     s:{pressure:2, grip:1}},
+    {t:"버티기",                   s:{turtle:2}},
+    {t:"어제 유튜브에서 본 거",    s:{youtube:3}}
+  ]},
+  {q:"탭을 칠 때 나는", a:[
+    {t:"끝까지 버틴다",            s:{turtle:2, head:1}},
+    {t:"위험하면 바로 친다",       s:{grip:1, scramble:1}},
+    {t:"탭 안 치려다 당한다",      s:{leg:2, youtube:1}}
+  ]}
+];
+
+var qi = 0, score = {}, myChar = null;
+
+function quizReset(){
+  qi = 0; score = {}; myChar = null;
+  for (var k in CHARS) score[k] = 0;
+}
+function paintDots(){
+  var d = $("dots");
+  d.textContent = "";
+  for (var i=0;i<QS.length;i++){
+    var dot = document.createElement("i");
+    if (i <= qi) dot.className = "on";
+    d.appendChild(dot);
+  }
+}
+function paintQ(){
+  var item = QS[qi];
+  $("qnum").textContent = (qi+1) + " / " + QS.length;
+  $("qtext").textContent = item.q;
+  paintDots();
+  var box = $("opts");
+  box.textContent = "";
+  item.a.forEach(function(opt){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn wide";
+    b.textContent = opt.t;
+    b.addEventListener("click", function(){ pick(opt); });
+    box.appendChild(b);
+  });
+}
+function pick(opt){
+  for (var k in opt.s) score[k] += opt.s[k];
+  qi++;
+  if (qi >= QS.length) showChar();
+  else paintQ();
+}
+function showChar(){
+  var best = null, bestVal = -1;
+  for (var k in CHARS){ if (score[k] > bestVal){ bestVal = score[k]; best = k; } }
+  myChar = CHARS[best];
+  $("quiz").hidden = true;
+  $("charCard").hidden = false;
+  $("cname").textContent = myChar[0];
+  $("cdesc").textContent = myChar[1];
+}
+$("quizStart").addEventListener("click", function(){
+  this.hidden = true;
+  quizReset();
+  $("charCard").hidden = true;
+  $("quiz").hidden = false;
+  paintQ();
+});
+$("requiz").addEventListener("click", function(){
+  quizReset();
+  $("charCard").hidden = true;
+  $("quiz").hidden = false;
+  paintQ();
+});
+$("toTiming").addEventListener("click", restartTiming);
+
+function copy(text, btn, okLabel){
+  var back = btn.textContent;
+  function fail(){ btn.textContent = text; }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      btn.textContent = okLabel;
+      setTimeout(function(){ btn.textContent = back; }, 2200);
+    }, fail);
+  } else { fail(); }
+}
+$("shareBtn").addEventListener("click", function(){
+  var t = "";
+  if (grade) t += "나 " + grade.name + " 나옴 (" + hits + "/3, 정확도 " + avg + "%)\n";
+  if (myChar) t += "캐릭터: " + myChar[0] + "\n";
+  if (t) t += "\n";
+  t += "KOREA BJJ 연말파티\n"
+     + "12월 24일(목) 저녁 7시\n"
+     + "이희성주짓수아카데미 부산\n"
+     + "1부 게임·간식 / 아나바다 장터 / 2부 치킨(희망자)\n"
+     + "회비 성인 10,000원 · 학생 5,000원";
+  copy(t, this, "복사됐습니다");
+});
+
+setRound();
+</script>
+</body>
+</html>
