@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
-/* 레이아웃: 매트 위 한 화면. 타이밍 게임 → 등급 → 초대장이 차례로 열림. */
+/* 레이아웃: 매트 위 한 화면. 홈(게임 고르기) → 게임 → 홈 → 초대장. */
 :root{
   --mat:#14181d;          /* 매트 바닥 */
   --mat-2:#1d232b;        /* 올라온 면 */
@@ -53,9 +53,32 @@ img{max-width:100%}
 .btn:focus-visible{outline:2px solid var(--belt-2);outline-offset:2px}
 .btn.wide{width:100%}
 .btn.mt{margin-top:11px}
+.btn.go{border-color:var(--belt-2);color:var(--belt-2);font-weight:700}
 
-/* ---------- 게임 ---------- */
-#game{text-align:center}
+/* ---------- 화면 전환 ---------- */
+.screen.in{animation:rise .45s cubic-bezier(.2,.7,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ---------- 홈: 게임 고르기 ---------- */
+.htitle{font-size:clamp(1.9rem,8.5vw,2.5rem);line-height:1.2;margin:0 0 10px;text-align:center}
+.hlead{color:var(--gi-dim);font-size:.9rem;line-height:1.65;margin:0 0 22px;text-align:center}
+.menu{display:grid;gap:10px}
+.gcard{display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;text-align:left;
+  background:var(--mat-2);border:1px solid var(--line);border-radius:14px;padding:15px 15px;
+  color:var(--gi);font:inherit;cursor:pointer}
+.gcard:hover{border-color:var(--gi-dim)}
+.gcard:focus-visible{outline:2px solid var(--belt-2);outline-offset:2px}
+.gcard:active{transform:scale(.995)}
+.gnum{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-size:1.05rem;color:var(--belt-2);opacity:.8}
+.gbody{min-width:0}
+.gbody b{display:block;font-size:1rem;font-weight:700;margin-bottom:3px}
+.gbody em{display:block;color:var(--gi-dim);font-size:.82rem;line-height:1.55;font-style:normal}
+.gdone{font-size:.72rem;color:var(--mat);background:var(--belt-2);border-radius:20px;
+  padding:4px 9px;font-weight:700;white-space:nowrap}
+.hfoot{text-align:center;color:var(--gi-dim);font-size:.76rem;margin:16px 0 0;line-height:1.6}
+
+/* ---------- 게임 1: 타이밍 ---------- */
+#playBox{text-align:center}
 .round{font-size:.78rem;color:var(--belt-2);letter-spacing:.14em;font-weight:700;margin:0}
 .move{font-size:clamp(2rem,10vw,2.9rem);line-height:1.1;margin:.3rem 0 .5rem}
 .move-line{color:var(--gi-dim);font-size:.93rem;line-height:1.6;min-height:3em;margin:0 auto;max-width:21em}
@@ -106,10 +129,7 @@ img{max-width:100%}
 @keyframes pop{0%{opacity:0;transform:scale(.8)}18%{opacity:1;transform:scale(1.04)}
   70%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
 
-/* ---------- 결과 ---------- */
-#result{display:none}
-#result.show{display:block;animation:rise .55s cubic-bezier(.2,.7,.3,1) both}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* ---------- 결과 공통 ---------- */
 .grade{background:var(--mat-2);border:1px solid var(--line);border-radius:18px;padding:26px 20px;text-align:center}
 .beltbar{height:26px;border-radius:5px;margin:0 auto 16px;max-width:260px;position:relative;
   border:1px solid rgba(0,0,0,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
@@ -121,10 +141,11 @@ img{max-width:100%}
 .scores{display:flex;justify-content:center;gap:22px;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line)}
 .scores div{font-size:.78rem;color:var(--gi-dim)}
 .scores b{display:block;font-size:1.3rem;color:var(--gi);font-variant-numeric:tabular-nums;margin-bottom:2px}
-.again{margin-top:14px}
+.btnrow{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.btnrow .btn{flex:1 1 40%;min-width:0;text-align:center}
 
-/* ---------- 보너스: 캐릭터 뽑기 ---------- */
-.bonus{margin-top:16px;background:var(--mat-2);border:1px solid var(--line);border-radius:18px;padding:20px}
+/* ---------- 게임 2: 캐릭터 뽑기 ---------- */
+.bonus{background:var(--mat-2);border:1px solid var(--line);border-radius:18px;padding:20px}
 .qhead{display:flex;justify-content:space-between;align-items:center;font-size:.76rem;
   color:var(--gi-dim);letter-spacing:.06em;margin-bottom:12px}
 .dots{display:flex;gap:5px}
@@ -137,8 +158,36 @@ img{max-width:100%}
 .cname{font-size:clamp(1.6rem,7vw,2.1rem);margin:0 0 9px;text-align:center;color:var(--belt-2)}
 .cdesc{color:var(--gi-dim);font-size:.9rem;line-height:1.65;margin:0;text-align:center}
 
+/* ---------- 게임 3: 관장님과 한 판 ---------- */
+.hprow{display:flex;justify-content:space-between;align-items:baseline;font-size:.78rem;
+  color:var(--gi-dim);margin:0 0 5px}
+.hpnum{font-variant-numeric:tabular-nums;color:var(--gi);font-weight:700;font-size:.86rem}
+.hpbar{height:12px;border-radius:7px;background:#11161b;border:1px solid var(--line);
+  overflow:hidden;margin-bottom:14px}
+.hpbar i{display:block;height:100%;width:100%;border-radius:6px;transition:width .45s ease}
+.hpbar.foe i{background:linear-gradient(90deg,var(--belt),#ef6a53)}
+.hpbar.me i{background:linear-gradient(90deg,var(--ok),#63c48c)}
+.vsline{font-size:.95rem;line-height:1.6;margin:14px 0 4px;text-align:center;min-height:1.6em}
+.vsres{font-size:.85rem;line-height:1.6;color:var(--gi-dim);margin:0 0 14px;text-align:center;min-height:3.2em}
+.vsres.ok{color:var(--belt-2)}
+.vsres.no{color:var(--belt)}
+.bopt{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.bopt b{font-weight:500;font-size:.92rem}
+.bopt .tag{font-size:.72rem;color:var(--gi-dim);letter-spacing:.06em;flex:none}
+.rule{font-size:.76rem;color:var(--gi-dim);text-align:center;margin:13px 0 0;line-height:1.7}
+.bend{text-align:center}
+.bend h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(1.7rem,7.5vw,2.2rem);
+  margin:0 0 8px;color:var(--belt-2)}
+.bend p{margin:0;font-size:.92rem;color:var(--gi-dim);line-height:1.7}
+
 /* ---------- 초대장 ---------- */
-.card{background:var(--mat-2);border:1px solid var(--line);border-radius:18px;padding:26px 20px;margin-top:16px;
+.mine{background:var(--mat-2);border:1px solid var(--line);border-radius:18px;padding:18px 18px;margin-bottom:16px}
+.mine ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.mine li{display:flex;justify-content:space-between;gap:12px;font-size:.88rem;
+  border-bottom:1px dashed var(--line);padding-bottom:8px}
+.mine li:last-child{border-bottom:0;padding-bottom:0}
+.mine li span{color:var(--gi-dim)}
+.card{background:var(--mat-2);border:1px solid var(--line);border-radius:18px;padding:26px 20px;
   position:relative;overflow:hidden}
 .card::before{content:"";position:absolute;inset:0 0 auto;height:4px;
   background:linear-gradient(90deg,var(--belt) 0 45%,var(--belt-2) 45% 60%,var(--belt) 60%)}
@@ -164,8 +213,6 @@ img{max-width:100%}
 .fee-row{display:flex;justify-content:space-between;gap:12px;font-size:.95rem;padding:5px 0}
 .fee-row span:last-child{font-variant-numeric:tabular-nums;font-weight:700}
 .fee-note{color:var(--gi-dim);font-size:.82rem;line-height:1.6;margin:10px 0 0}
-.btnrow{display:flex;gap:9px;margin-top:12px}
-.btnrow .btn{flex:1 1 0;min-width:0;text-align:center}
 .close{margin-top:16px;background:var(--mat-2);border:1px solid var(--line);border-radius:18px;padding:22px 20px}
 .close h2{font-size:1.02rem;margin:0 0 6px;font-weight:700}
 .close p{margin:0 0 14px;font-size:.86rem;color:var(--gi-dim);line-height:1.65}
@@ -173,10 +220,13 @@ img{max-width:100%}
 @media (max-width:360px){
   .row{grid-template-columns:1fr}
   .time li{grid-template-columns:1fr;gap:2px}
+  .gcard{grid-template-columns:auto 1fr;gap:10px}
+  .gdone{grid-column:2;justify-self:start}
 }
 @media (prefers-reduced-motion:reduce){
   .flash b{animation-duration:.01ms}
-  #result.show{animation-duration:.01ms}
+  .screen.in{animation-duration:.01ms}
+  .hpbar i{transition:none}
 }
 </style>
 </head>
@@ -185,44 +235,88 @@ img{max-width:100%}
 <div class="wrap">
   <div class="panel">
 
-    <!-- ===== 게임 ===== -->
-    <section id="game">
+    <!-- ===== 홈: 게임 고르기 ===== -->
+    <section id="home" class="screen in">
       <p class="eyebrow">KOREA BJJ 연말파티</p>
-      <p class="round" id="round">1 / 3 · 서브미션</p>
-      <h1 class="display move" id="moveName">암바</h1>
-      <p class="move-line" id="moveLine">팔을 뻗는 순간이 있다. 가운데에서 잠가야 들어간다.</p>
+      <h1 class="display htitle">게임 세 판,<br>그리고 초대장</h1>
+      <p class="hlead">하고 싶은 것만 골라서 하세요.<br>끝나면 이 화면으로 돌아옵니다.</p>
 
-      <div class="track" id="track">
-        <div class="zone" id="zone"></div>
-        <div class="core"></div>
-        <div class="marker" id="marker"></div>
+      <div class="menu">
+        <button class="gcard" id="cardTiming" type="button">
+          <span class="gnum">01</span>
+          <span class="gbody">
+            <b>서브미션 타이밍</b>
+            <em>타이밍 맞춰 세 번 잠그면 벨트 등급이 나옵니다.</em>
+          </span>
+          <span class="gdone" id="dTiming" hidden></span>
+        </button>
+
+        <button class="gcard" id="cardQuiz" type="button">
+          <span class="gnum">02</span>
+          <span class="gbody">
+            <b>내 주짓수 캐릭터</b>
+            <em>질문 다섯 개로 매트 위 내 유형을 뽑습니다.</em>
+          </span>
+          <span class="gdone" id="dQuiz" hidden></span>
+        </button>
+
+        <button class="gcard" id="cardBattle" type="button">
+          <span class="gnum">03</span>
+          <span class="gbody">
+            <b>관장님과 한 판</b>
+            <em>기술 상성으로 겨루는 체력 싸움. 쉽지 않습니다.</em>
+          </span>
+          <span class="gdone" id="dBattle" hidden></span>
+        </button>
       </div>
-      <div class="track-note"><span>빠짐</span><span id="zoneLabel">성공 구간</span><span>빠짐</span></div>
 
-      <button class="lock" id="lock" type="button">잠근다!</button>
-      <p class="hint">바가 가운데 초록 구간에 왔을 때 누르세요. 스페이스바도 됩니다.</p>
-      <button class="skip" id="skip" type="button">건너뛰고 초대장 보기</button>
-
-      <ul class="log" id="log"></ul>
+      <button class="btn wide mt" id="goInvite" type="button">초대장 바로 보기</button>
+      <p class="hfoot">이희성주짓수아카데미 부산 · 12월 24일 저녁 7시</p>
     </section>
 
-    <!-- ===== 결과 + 초대장 ===== -->
-    <section id="result" aria-live="polite">
-      <div class="grade">
-        <div class="beltbar" id="beltbar"><i></i></div>
-        <h2 id="gradeName">퍼플벨트</h2>
-        <p class="say" id="gradeSay"></p>
-        <div class="scores">
-          <div><b id="sHit">0/3</b>성공</div>
-          <div><b id="sAcc">0%</b>평균 정확도</div>
+    <!-- ===== 게임 1: 타이밍 ===== -->
+    <section id="timing" class="screen" hidden>
+      <div id="playBox">
+        <p class="round" id="round">1 / 3 · 서브미션</p>
+        <h1 class="display move" id="moveName">암바</h1>
+        <p class="move-line" id="moveLine">팔을 뻗는 순간이 있다. 가운데에서 잠가야 들어간다.</p>
+
+        <div class="track" id="track">
+          <div class="zone" id="zone"></div>
+          <div class="core"></div>
+          <div class="marker" id="marker"></div>
         </div>
-        <button class="btn wide again" id="again" type="button">다시 도전</button>
+        <div class="track-note"><span>빠짐</span><span id="zoneLabel">성공 구간</span><span>빠짐</span></div>
+
+        <button class="lock" id="lock" type="button">잠근다!</button>
+        <p class="hint">바가 가운데 초록 구간에 왔을 때 누르세요. 스페이스바도 됩니다.</p>
+        <button class="skip toHome" type="button">그만두고 돌아가기</button>
+
+        <ul class="log" id="log"></ul>
       </div>
 
-      <div class="bonus">
-        <button class="btn wide" id="quizStart" type="button">다음 게임 · 내 주짓수 캐릭터 뽑기</button>
+      <div id="gradeBox" hidden>
+        <div class="grade">
+          <div class="beltbar" id="beltbar"><i></i></div>
+          <h2 id="gradeName">퍼플벨트</h2>
+          <p class="say" id="gradeSay"></p>
+          <div class="scores">
+            <div><b id="sHit">0/3</b>성공</div>
+            <div><b id="sAcc">0%</b>평균 정확도</div>
+          </div>
+        </div>
+        <div class="btnrow">
+          <button class="btn" id="timingAgain" type="button">다시 도전</button>
+          <button class="btn toHome" type="button">다른 게임 하기</button>
+          <button class="btn wide toInvite" type="button">초대장 보기</button>
+        </div>
+      </div>
+    </section>
 
-        <div id="quiz" hidden>
+    <!-- ===== 게임 2: 캐릭터 뽑기 ===== -->
+    <section id="quiz" class="screen" hidden>
+      <div class="bonus">
+        <div id="quizBox">
           <div class="qhead"><span id="qnum">1 / 5</span><span class="dots" id="dots"></span></div>
           <p class="qtext" id="qtext"></p>
           <div class="opts" id="opts"></div>
@@ -232,11 +326,62 @@ img{max-width:100%}
           <p class="clabel">내 주짓수 캐릭터</p>
           <h3 class="cname display" id="cname"></h3>
           <p class="cdesc" id="cdesc"></p>
-          <div class="btnrow">
-            <button class="btn" id="requiz" type="button">다시 뽑기</button>
-            <button class="btn" id="toTiming" type="button">타이밍 게임 하기</button>
+        </div>
+      </div>
+
+      <div class="btnrow" id="quizRow" hidden>
+        <button class="btn" id="requiz" type="button">다시 뽑기</button>
+        <button class="btn toHome" type="button">다른 게임 하기</button>
+        <button class="btn wide toInvite" type="button">초대장 보기</button>
+      </div>
+      <div class="btnrow" id="quizBack">
+        <button class="btn wide toHome" type="button">그만두고 돌아가기</button>
+      </div>
+    </section>
+
+    <!-- ===== 게임 3: 관장님과 한 판 ===== -->
+    <section id="battle" class="screen" hidden>
+      <div class="bonus">
+        <div id="battleBox">
+          <p class="clabel">관장님과 한 판</p>
+
+          <div class="hprow"><span>관장님</span><span class="hpnum" id="hpFoeN">100</span></div>
+          <div class="hpbar foe"><i id="hpFoe"></i></div>
+          <div class="hprow"><span>나</span><span class="hpnum" id="hpMeN">100</span></div>
+          <div class="hpbar me"><i id="hpMe"></i></div>
+
+          <p class="vsline" id="vsline">기술 하나를 고르세요.</p>
+          <p class="vsres" id="vsres">패스는 스윕을, 스윕은 서브미션을, 서브미션은 패스를 잡습니다.<br>같은 걸 반복하면 관장님이 바로 읽습니다.</p>
+
+          <div class="opts" id="bopts"></div>
+          <p class="rule">1 · 2 · 3 키로도 고를 수 있습니다.</p>
+          <ul class="log" id="blog"></ul>
+        </div>
+
+        <div id="bend" hidden>
+          <div class="bend">
+            <h2 id="bendTitle">관장님한테 한 판 땄다</h2>
+            <p id="bendSay"></p>
           </div>
         </div>
+      </div>
+
+      <div class="btnrow" id="battleRow" hidden>
+        <button class="btn" id="battleAgain" type="button">다시 붙기</button>
+        <button class="btn toHome" type="button">다른 게임 하기</button>
+        <button class="btn wide toInvite" type="button">초대장 보기</button>
+      </div>
+      <div class="btnrow" id="battleBack">
+        <button class="btn wide toHome" type="button">그만두고 돌아가기</button>
+      </div>
+    </section>
+
+    <!-- ===== 초대장 ===== -->
+    <section id="invite" class="screen" hidden>
+
+      <div class="mine" id="mine" hidden>
+        <p class="clabel" style="margin:0">오늘의 내 기록</p>
+        <ul id="mineList"></ul>
       </div>
 
       <div class="card">
@@ -275,7 +420,8 @@ img{max-width:100%}
       <div class="close">
         <h2>참석 여부는 단톡방에</h2>
         <p>인원 맞춰야 해서, 도장 단톡방에 간다/못 간다만 남겨주세요. 2부 치킨은 당일에 정해도 됩니다.</p>
-        <button class="btn wide" id="shareBtn" type="button">내 등급 + 초대 문구 복사</button>
+        <button class="btn wide" id="shareBtn" type="button">내 기록 + 초대 문구 복사</button>
+        <button class="btn wide mt toHome" type="button">게임 다시 하기</button>
       </div>
 
       <p class="foot">이희성주짓수아카데미 부산 · 2026 연말파티</p>
@@ -287,6 +433,48 @@ img{max-width:100%}
 <div class="flash" id="flash" hidden><b></b></div>
 
 <script>
+function $(id){ return document.getElementById(id); }
+function rnd(n){ return Math.floor(Math.random()*n); }
+
+/* ===================== 화면 전환 ===================== */
+var SCREENS = ["home","timing","quiz","battle","invite"];
+var now = "home";
+function go(id){
+  now = id;
+  for (var i=0;i<SCREENS.length;i++){
+    var s = $(SCREENS[i]);
+    if (SCREENS[i] === id){
+      s.hidden = false;
+      s.classList.remove("in");
+      void s.offsetWidth;
+      s.classList.add("in");
+    } else {
+      s.hidden = true;
+    }
+  }
+  window.scrollTo(0,0);
+}
+
+/* ===================== 홈 ===================== */
+var doneTiming = null, doneChar = null, doneBattle = null;
+
+function badge(id, text){
+  var e = $(id);
+  if (text){ e.textContent = text; e.hidden = false; }
+  else { e.textContent = ""; e.hidden = true; }
+}
+function paintHome(){
+  badge("dTiming", doneTiming);
+  badge("dQuiz", doneChar);
+  badge("dBattle", doneBattle);
+  var n = (doneTiming?1:0) + (doneChar?1:0) + (doneBattle?1:0);
+  var b = $("goInvite");
+  if (n >= 3){ b.textContent = "이제 초대장 보기"; b.classList.add("go"); }
+  else { b.textContent = "초대장 바로 보기"; b.classList.remove("go"); }
+}
+function goHome(){ stop(); go("home"); }
+
+/* ===================== 게임 1: 타이밍 ===================== */
 var MOVES = [
   {name:"암바",      line:"팔을 뻗는 순간이 있다. 가운데에서 잠가야 들어간다.", zone:14, period:1500, ok:"들어갔다!", no:"팔을 빼냈다"},
   {name:"트라이앵글", line:"목과 팔이 같이 들어왔다. 다리를 거는 타이밍은 한 번뿐.", zone:10, period:1150, ok:"걸렸다!",   no:"자세를 세웠다"},
@@ -301,9 +489,16 @@ var GRADES = [
 ];
 
 var idx = 0, raf = null, start = 0, pos = 50, running = false, done = false;
-var results = [];
-function $(id){ return document.getElementById(id); }
+var results = [], grade = null, avg = 0, hits = 0;
 
+function startTiming(){
+  idx = 0; results = []; done = false; grade = null;
+  $("log").textContent = "";
+  $("playBox").hidden = false;
+  $("gradeBox").hidden = true;
+  go("timing");
+  setRound();
+}
 function setRound(){
   var m = MOVES[idx];
   $("round").textContent = (idx+1) + " / " + MOVES.length + " · 서브미션";
@@ -320,9 +515,9 @@ function run(){
   running = true;
   start = performance.now();
   var m = MOVES[idx];
-  function step(now){
+  function step(nowT){
     if (!running) return;
-    var phase = ((now - start) % m.period) / m.period;
+    var phase = ((nowT - start) % m.period) / m.period;
     pos = phase < .5 ? phase*200 : (1 - (phase-.5)*2)*100;
     $("marker").style.left = pos + "%";
     raf = requestAnimationFrame(step);
@@ -344,32 +539,14 @@ function lock(){
   $("marker").classList.add("locked");
   $("lock").disabled = true;
   flash(ok ? m.ok : m.no, ok);
-  addLog(m.name, ok, acc);
+  logRow($("log"), m.name, ok ? "성공" : "실패", ok, acc + "%");
   idx++;
   setTimeout(function(){
-    if (idx >= MOVES.length) finish();
+    if (idx >= MOVES.length) finishTiming();
     else setRound();
   }, 950);
 }
-function addLog(name, ok, acc){
-  var li = document.createElement("li");
-  var a = document.createElement("span"); a.textContent = name;
-  var b = document.createElement("span"); b.className = "res " + (ok ? "ok" : "no");
-  b.textContent = ok ? "성공" : "실패";
-  var c = document.createElement("span"); c.className = "pct"; c.textContent = acc + "%";
-  li.appendChild(a); li.appendChild(b); li.appendChild(c);
-  $("log").appendChild(li);
-}
-function flash(text, ok){
-  var f = $("flash"), b = f.querySelector("b");
-  b.textContent = text;
-  b.className = ok ? "ok" : "no";
-  f.hidden = false;
-  setTimeout(function(){ f.hidden = true; }, 760);
-}
-
-var grade = null, avg = 0, hits = 0;
-function finish(){
+function finishTiming(){
   done = true;
   hits = 0; var sum = 0;
   for (var i=0;i<results.length;i++){ if (results[i].ok) hits++; sum += results[i].acc; }
@@ -384,37 +561,31 @@ function finish(){
   $("gradeSay").textContent = grade.say;
   $("sHit").textContent = hits + "/3";
   $("sAcc").textContent = avg + "%";
-  show();
-}
-function show(){
-  $("game").style.display = "none";
-  $("result").classList.add("show");
+  $("playBox").hidden = true;
+  $("gradeBox").hidden = false;
+  doneTiming = grade.name;
+  paintHome();
   window.scrollTo(0,0);
 }
 
-$("lock").addEventListener("click", lock);
-document.addEventListener("keydown", function(e){
-  if (e.key === " " && !done){ e.preventDefault(); lock(); }
-});
-$("skip").addEventListener("click", function(){
-  stop(); done = true; grade = null;
-  $("beltbar").style.background = "#e3dfd4";
-  $("gradeName").textContent = "초대장";
-  $("gradeSay").textContent = "게임은 건너뛰었습니다. 파티에서 만나요.";
-  $("sHit").textContent = "–"; $("sAcc").textContent = "–";
-  show();
-});
-function restartTiming(){
-  idx = 0; results = []; done = false; grade = null;
-  $("log").textContent = "";
-  $("result").classList.remove("show");
-  $("game").style.display = "";
-  window.scrollTo(0,0);
-  setRound();
+function logRow(box, left, mid, ok, right){
+  var li = document.createElement("li");
+  var a = document.createElement("span"); a.textContent = left;
+  var b = document.createElement("span"); b.className = "res " + (ok ? "ok" : "no");
+  b.textContent = mid;
+  var c = document.createElement("span"); c.className = "pct"; c.textContent = right;
+  li.appendChild(a); li.appendChild(b); li.appendChild(c);
+  box.appendChild(li);
 }
-$("again").addEventListener("click", restartTiming);
+function flash(text, ok){
+  var f = $("flash"), b = f.querySelector("b");
+  b.textContent = text;
+  b.className = ok ? "ok" : "no";
+  f.hidden = false;
+  setTimeout(function(){ f.hidden = true; }, 760);
+}
 
-/* ===== 보너스: 캐릭터 뽑기 ===== */
+/* ===================== 게임 2: 캐릭터 뽑기 ===================== */
 var CHARS = {
   pressure:["프레셔 머신","체중으로 눌러서 상대를 말리게 하는 사람."],
   head:["헤드헌터","포지션이야 어떻든 목만 보입니다."],
@@ -457,9 +628,15 @@ var QS = [
 
 var qi = 0, score = {}, myChar = null;
 
-function quizReset(){
+function startQuiz(){
   qi = 0; score = {}; myChar = null;
   for (var k in CHARS) score[k] = 0;
+  $("charCard").hidden = true;
+  $("quizBox").hidden = false;
+  $("quizRow").hidden = true;
+  $("quizBack").hidden = false;
+  paintQ();
+  go("quiz");
 }
 function paintDots(){
   var d = $("dots");
@@ -496,26 +673,163 @@ function showChar(){
   var best = null, bestVal = -1;
   for (var k in CHARS){ if (score[k] > bestVal){ bestVal = score[k]; best = k; } }
   myChar = CHARS[best];
-  $("quiz").hidden = true;
+  $("quizBox").hidden = true;
   $("charCard").hidden = false;
   $("cname").textContent = myChar[0];
   $("cdesc").textContent = myChar[1];
+  $("quizRow").hidden = false;
+  $("quizBack").hidden = true;
+  doneChar = myChar[0];
+  paintHome();
 }
-$("quizStart").addEventListener("click", function(){
-  this.hidden = true;
-  quizReset();
-  $("charCard").hidden = true;
-  $("quiz").hidden = false;
-  paintQ();
-});
-$("requiz").addEventListener("click", function(){
-  quizReset();
-  $("charCard").hidden = true;
-  $("quiz").hidden = false;
-  paintQ();
-});
-$("toTiming").addEventListener("click", restartTiming);
 
+/* ===================== 게임 3: 관장님과 한 판 ===================== */
+var KIND  = {pass:"패스", sweep:"스윕", sub:"서브미션"};
+var BEATS = {pass:"sweep", sweep:"sub", sub:"pass"};   /* 패스>스윕>서브미션>패스 */
+var TECH = {
+  pass: [["니 슬라이스",18],["토레안도",16],["레그 드래그",17],["스택 패스",20],["오버 언더",19]],
+  sweep:[["시저 스윕",17],["플라워 스윕",19],["버터플라이 스윕",18],["힙 범프 스윕",16],["트라이포드 스윕",17]],
+  sub:  [["암바",20],["트라이앵글",19],["기요틴",18],["리어 네이키드 초크",22],["키무라",17]]
+};
+var FOE_SAY = ["힘 빼고 하세요.","그거 어제 유튜브에서 봤죠?","자세가 높습니다.","아직 멀었어요.","그립부터 잡으셔야죠.","숨 쉬면서 하세요."];
+var ME_SAY  = ["관장님이 자세를 고쳐 잡는다.","어? 들어갔다.","관장님 눈빛이 바뀐다.","관장님이 띠를 다시 묶는다.","하나 먹었다."];
+
+var bMe = 100, bFoe = 100, bOver = false, bHist = [], bResult = null, offer = [];
+
+function startBattle(){
+  bMe = 100; bFoe = 100; bOver = false; bHist = []; bResult = null;
+  $("blog").textContent = "";
+  $("battleBox").hidden = false;
+  $("bend").hidden = true;
+  $("battleRow").hidden = true;
+  $("battleBack").hidden = false;
+  $("vsline").textContent = "기술 하나를 고르세요.";
+  var r = $("vsres");
+  r.className = "vsres";
+  r.textContent = "";
+  var l1 = document.createTextNode("패스는 스윕을, 스윕은 서브미션을, 서브미션은 패스를 잡습니다.");
+  r.appendChild(l1); r.appendChild(document.createElement("br"));
+  r.appendChild(document.createTextNode("같은 걸 반복하면 관장님이 바로 읽습니다."));
+  paintHP();
+  deal();
+  go("battle");
+}
+function paintHP(){
+  var me = Math.max(0, bMe), foe = Math.max(0, bFoe);
+  $("hpMe").style.width = me + "%";
+  $("hpFoe").style.width = foe + "%";
+  $("hpMeN").textContent = me;
+  $("hpFoeN").textContent = foe;
+}
+function pickTech(kind){ var a = TECH[kind]; return a[rnd(a.length)]; }
+function deal(){
+  offer = [];
+  var kinds = ["pass","sweep","sub"];
+  var box = $("bopts");
+  box.textContent = "";
+  kinds.forEach(function(k, i){
+    var t = pickTech(k);
+    offer.push({kind:k, name:t[0], pow:t[1]});
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn wide bopt";
+    var n = document.createElement("b"); n.textContent = t[0];
+    var g = document.createElement("span"); g.className = "tag"; g.textContent = KIND[k];
+    b.appendChild(n); b.appendChild(g);
+    b.addEventListener("click", function(){ playRound(i); });
+    box.appendChild(b);
+  });
+}
+/* 관장님: 2라운드부터 70% 확률로 내가 제일 많이 고른 계열을 받아친다 */
+function foeChoose(){
+  var kinds = ["pass","sweep","sub"], k = null;
+  if (bHist.length >= 1 && Math.random() < .7){
+    var count = {pass:0, sweep:0, sub:0}, top = null, best = -1;
+    for (var i=0;i<bHist.length;i++) count[bHist[i]]++;
+    for (var j=0;j<kinds.length;j++){ if (count[kinds[j]] > best){ best = count[kinds[j]]; top = kinds[j]; } }
+    for (var m=0;m<kinds.length;m++){ if (BEATS[kinds[m]] === top) k = kinds[m]; }
+  }
+  if (!k) k = kinds[rnd(3)];
+  var t = pickTech(k);
+  return {kind:k, name:t[0], pow:t[1]};
+}
+function playRound(i){
+  if (bOver) return;
+  var me = offer[i], foe = foeChoose();
+  var res, dmg, say, ok;
+
+  if (me.kind === foe.kind){
+    res = "무"; ok = false; dmg = 3;
+    bMe -= 3; bFoe -= 3;
+    say = "둘 다 " + KIND[me.kind] + ". 스크램블만 하다 끝났다.";
+  } else if (BEATS[me.kind] === foe.kind){
+    res = "승"; ok = true;
+    dmg = me.pow + rnd(5) - 2;
+    bFoe -= dmg;
+    say = ME_SAY[rnd(ME_SAY.length)];
+  } else {
+    res = "패"; ok = false;
+    dmg = foe.pow + rnd(5) + 1;          /* 관장님 보정 +3 */
+    bMe -= dmg;
+    say = "“" + FOE_SAY[rnd(FOE_SAY.length)] + "”";
+  }
+
+  bHist.push(me.kind);
+  $("vsline").textContent = "나 " + me.name + "  ·  관장님 " + foe.name;
+  var r = $("vsres");
+  r.className = "vsres " + (res === "승" ? "ok" : (res === "패" ? "no" : ""));
+  r.textContent = say + (res === "무" ? "" : "  (−" + dmg + ")");
+  logRow($("blog"), me.name + " vs " + foe.name, res, res === "승", "−" + dmg);
+  paintHP();
+
+  if (bMe <= 0 || bFoe <= 0) endBattle();
+  else deal();
+}
+function endBattle(){
+  bOver = true;
+  $("bopts").textContent = "";
+  if (bFoe <= 0 && bMe <= 0) bResult = "무";
+  else if (bFoe <= 0) bResult = "승";
+  else bResult = "패";
+
+  if (bResult === "승"){
+    $("bendTitle").textContent = "관장님한테 한 판 땄다";
+    $("bendSay").textContent = "관장님과 진짜 스파링 한번 해보는 건 어때요?";
+  } else if (bResult === "패"){
+    $("bendTitle").textContent = "역시 관장님";
+    $("bendSay").textContent = "탭 치고 일어나서 다시 붙으면 됩니다. 연말파티에서도 한 판 하시죠.";
+  } else {
+    $("bendTitle").textContent = "둘 다 뻗었다";
+    $("bendSay").textContent = "5분 내내 스크램블만 했습니다. 다음 라운드에 다시 붙으시죠.";
+  }
+  $("battleBox").hidden = true;
+  $("bend").hidden = false;
+  $("battleRow").hidden = false;
+  $("battleBack").hidden = true;
+  doneBattle = "관장님전 " + bResult;
+  paintHome();
+  window.scrollTo(0,0);
+}
+
+/* ===================== 초대장 ===================== */
+function showInvite(){
+  stop();
+  var box = $("mineList");
+  box.textContent = "";
+  var rows = [];
+  if (grade)    rows.push(["벨트 등급", grade.name + " · " + hits + "/3"]);
+  if (myChar)   rows.push(["내 캐릭터", myChar[0]]);
+  if (bResult)  rows.push(["관장님과 한 판", bResult === "승" ? "이겼다" : (bResult === "패" ? "졌다" : "무승부")]);
+  $("mine").hidden = (rows.length === 0);
+  rows.forEach(function(r){
+    var li = document.createElement("li");
+    var a = document.createElement("span"); a.textContent = r[0];
+    var b = document.createElement("b");    b.textContent = r[1];
+    li.appendChild(a); li.appendChild(b);
+    box.appendChild(li);
+  });
+  go("invite");
+}
 function copy(text, btn, okLabel){
   var back = btn.textContent;
   function fail(){ btn.textContent = text; }
@@ -526,10 +840,39 @@ function copy(text, btn, okLabel){
     }, fail);
   } else { fail(); }
 }
+
+/* ===================== 버튼 연결 ===================== */
+$("cardTiming").addEventListener("click", startTiming);
+$("cardQuiz").addEventListener("click", startQuiz);
+$("cardBattle").addEventListener("click", startBattle);
+$("goInvite").addEventListener("click", showInvite);
+
+$("lock").addEventListener("click", lock);
+$("timingAgain").addEventListener("click", startTiming);
+$("requiz").addEventListener("click", startQuiz);
+$("battleAgain").addEventListener("click", startBattle);
+
+var homeBtns = document.querySelectorAll(".toHome");
+for (var hb=0; hb<homeBtns.length; hb++) homeBtns[hb].addEventListener("click", goHome);
+var invBtns = document.querySelectorAll(".toInvite");
+for (var ib=0; ib<invBtns.length; ib++) invBtns[ib].addEventListener("click", showInvite);
+
+document.addEventListener("keydown", function(e){
+  if (now === "timing" && e.key === " " && !done){ e.preventDefault(); lock(); return; }
+  if (now === "battle" && !bOver){
+    if (e.key === "1" || e.key === "2" || e.key === "3"){
+      e.preventDefault();
+      playRound(parseInt(e.key,10) - 1);
+    }
+  }
+});
+
 $("shareBtn").addEventListener("click", function(){
   var t = "";
-  if (grade) t += "나 " + grade.name + " 나옴 (" + hits + "/3, 정확도 " + avg + "%)\n";
-  if (myChar) t += "캐릭터: " + myChar[0] + "\n";
+  if (grade)   t += "벨트 등급: " + grade.name + " (" + hits + "/3, 정확도 " + avg + "%)\n";
+  if (myChar)  t += "내 캐릭터: " + myChar[0] + "\n";
+  if (bResult) t += "관장님과 한 판: " + (bResult === "승" ? "이김" : (bResult === "패" ? "짐" : "무승부"))
+                 + " (내 체력 " + Math.max(0,bMe) + ")\n";
   if (t) t += "\n";
   t += "KOREA BJJ 연말파티\n"
      + "12월 24일(목) 저녁 7시\n"
@@ -539,7 +882,7 @@ $("shareBtn").addEventListener("click", function(){
   copy(t, this, "복사됐습니다");
 });
 
-setRound();
+paintHome();
 </script>
 </body>
 </html>
